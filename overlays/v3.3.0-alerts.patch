@@ -1,0 +1,149 @@
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/.env b/deploy/docker/developer-profiles/dev-profile-alerts/.env
+index 9e64c02..01ab0ff 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/.env
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/.env
+@@ -66,7 +66,7 @@ STREAM_TYPE=kafka
+ MODEL_NAME_2D="GDINO"
+ 
+ # Number of sensors/streams to process
+-NUM_SENSORS=1
++NUM_SENSORS=2
+ 
+ # =============================================================================
+ # VSS AGENT CONFIGURATION
+@@ -98,3 +98,4 @@ NEXT_PUBLIC_ENABLE_VIDEO_MANAGEMENT_TAB=true
+ NEXT_PUBLIC_VIDEO_MANAGEMENT_TAB_ADD_RTSP_ENABLE=true
+ NEXT_PUBLIC_VIDEO_MANAGEMENT_VIDEO_UPLOAD_ENABLE=false
+ NEXT_PUBLIC_ENABLE_SEARCH_TAB=false
++NEXT_PUBLIC_ALERTS_TAB_MEDIA_WITH_OBJECTS_BBOX=true
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/config_triton_nvinferserver_gdino.txt b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/config_triton_nvinferserver_gdino.txt
+index 57b4dfa..f556af1 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/config_triton_nvinferserver_gdino.txt
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/config_triton_nvinferserver_gdino.txt
+@@ -68,7 +68,7 @@ infer_config {
+   postprocess {
+    # labelfile_path: "../../triton_tao_model_repo/peoplenet_transformer/labels.txt"
+     other {
+-      type_name: "person . ;0.5"
++      type_name: "person . bicycle . car . ;0.5"
+     }
+   }
+   extra {
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/run_config-api-rtdetr-protobuf.txt b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/run_config-api-rtdetr-protobuf.txt
+index 95c80f5..b924810 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/run_config-api-rtdetr-protobuf.txt
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/run_config-api-rtdetr-protobuf.txt
+@@ -52,7 +52,7 @@ sei-uuid=NVDS_CUSTOMMETA
+ [source-attr-all]
+ enable=1
+ type=3
+-num-sources=1
++num-sources=2
+ gpu-id=0
+ cudadec-memtype=0
+ drop-on-latency=1
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/overrides.env b/deploy/docker/developer-profiles/dev-profile-alerts/overrides.env
+index e544d4b..224f9a9 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/overrides.env
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/overrides.env
+@@ -48,7 +48,7 @@ VLM_MODE=local_shared
+ # - nvidia/nemotron-3.5-lightning-30b-a3b -> nemotron-3.5-lightning-30b-a3b
+ # - nvidia/NVIDIA-Nemotron-Nano-9B-v2-FP8 -> nvidia-nemotron-nano-9b-v2-fp8 (edge only)
+ # Select the local LLM model name, or the model id exposed by a remote /v1/models endpoint.
+-LLM_NAME=nvidia/nemotron-3.5-lightning-30b-a3b
++LLM_NAME=google/gemini-3.8-flash
+ # Enables the local LLM compose profile; set to none for remote LLM.
+ LLM_NAME_SLUG=nemotron-3.5-lightning-30b-a3b
+ # Extra env file for local LLM container settings.
+@@ -250,3 +250,5 @@ COMPOSE_PROFILES_VLM=nvstreamer-alerts,kibana-init-container-alerts,vss-video-an
+ 
+ # Active profile. Select COMPOSE_PROFILES_VLM for MODE=2d_vlm.
+ COMPOSE_PROFILES=${COMPOSE_PROFILES_CV}
++VLM_WARMUP_ENABLED=false
++NEXT_PUBLIC_ALERTS_TAB_MEDIA_WITH_OBJECTS_BBOX=true
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/alert_type_config.json b/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/alert_type_config.json
+index 6b21cd7..f571e8c 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/alert_type_config.json
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/alert_type_config.json
+@@ -2,11 +2,11 @@
+   "version": "1.0",
+   "alerts": [
+     {
+-      "alert_type": "FOV Count Violation",
+-      "output_category": "Ladder PPE Violation",
++      "alert_type": "fov count violation",
++      "output_category": "Test Alerts (>=3 people visible)",
+       "prompts": {
+-        "system": "You are a helpful assistant.",
+-        "user": "Is anyone on the ladder without a hardhat and safety vest? \nAnswer yes or no."
++        "system": "You verify one video clip. A program reads your reply and accepts only the tags <think> and <answer>. Inside <answer> write exactly YES or exactly NO. YES means three or more people are visible. NO means fewer than three. Do not write any other text outside those two tags.",
++        "user": "Are three or more people visible in this video?\n\nYour entire reply must follow this template and contain nothing before <think> or after </answer>. Do not use markdown.\n\n<think>\nOne sentence: how many people are visible.\n</think>\n<answer>\nWORD\n</answer>\n\nReplace WORD with YES when three or more people are visible, or NO when fewer than three are visible. The <answer> tag must contain only that one word, with no period and no extra sentence."
+       }
+     }
+   ]
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/config.yml b/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/config.yml
+index 48ad606..7396081 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/config.yml
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/vlm-as-verifier/configs/config.yml
+@@ -29,7 +29,7 @@ vst_config:
+   # Base URL for general VST APIs already used elsewhere in the codebase
+   base_url: ${VST_INTERNAL_URL}
+   sensor_list_endpoint: "/vst/api/v1/sensor/streams"
+-  add_overlay: false
++  add_overlay: true
+   segment_anchor: "end"          # enable end-anchored window
+   segment_duration_seconds: 10   # M (already used today)
+   timeout: 60                    # timeout in seconds to get the video url from vst
+@@ -63,12 +63,12 @@ vlm:
+   base_url: ${VLM_BASE_URL}/v1
+   model: "${VLM_NAME}"
+   max_tokens: 4096
+-  request_timeout: 5
++  request_timeout: 120
+ 
+   # VLM Media Source: how to send video to VLM endpoint
+   # false (default) - Pass video URL to VLM (VLM fetches from URL)
+   # true - Download video locally, base64-encode, upload to VLM
+-  vlm_media_source_using_base64: false
++  vlm_media_source_using_base64: true
+ 
+   # Response format: auto | cosmos-reason | json | other | <custom>  (default: auto)
+   #
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/vss-agent/configs/config.yml b/deploy/docker/developer-profiles/dev-profile-alerts/vss-agent/configs/config.yml
+index b02740b..a08782b 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/vss-agent/configs/config.yml
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/vss-agent/configs/config.yml
+@@ -263,7 +263,7 @@ workflow:
+   _type: top_agent
+   llm_name: ${LLM_MODEL_TYPE:-nim}_llm
+   log_level: INFO
+-  max_iterations: 15
++  max_iterations: 100
+   llm_reasoning: true
+   planning_enabled: true
+   tool_names:
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/vss-behavior-analytics/configs/vss-behavior-analytics-config.json b/deploy/docker/developer-profiles/dev-profile-alerts/vss-behavior-analytics/configs/vss-behavior-analytics-config.json
+index d718466..5fed200 100644
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/vss-behavior-analytics/configs/vss-behavior-analytics-config.json
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/vss-behavior-analytics/configs/vss-behavior-analytics-config.json
+@@ -77,7 +77,7 @@
+ 		},
+ 		{
+ 			"name": "fovCountViolationIncidentObjectThreshold",
+-			"value": "1"
++			"value": "3"
+ 		},
+ 		{
+ 			"name": "fovCountViolationIncidentThreshold",
+diff --git a/deploy/docker/services/alert/compose.yml b/deploy/docker/services/alert/compose.yml
+index 9ab419d..e7dbf95 100644
+--- a/deploy/docker/services/alert/compose.yml
++++ b/deploy/docker/services/alert/compose.yml
+@@ -57,6 +57,7 @@ services:
+       # Substituted into alert_agent.always_on by env-substitute.py.
+       # false for verification (2d_cv); true for real-time (2d_vlm).
+       ALERT_AGENT_ALWAYS_ON: ${ALERT_AGENT_ALWAYS_ON:-false}
++      VLM_WARMUP_ENABLED: "false"
+       # OpenTelemetry tracing. Off unless explicitly enabled, so a
+       # deployment that sets nothing behaves exactly as it does today - the
+       # service never opens a connection to the endpoint below.

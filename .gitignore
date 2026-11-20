@@ -1,0 +1,9 @@
+# Local copy of the MediaMTX v1.11.3 executable. Download the archive in README.md.
+media/mediamtx
+
+# Launch files, secrets, image archives, and scratch data from a running box.
+generated.env
+overrides.env
+test_env.txt
+data-dir/
+*.tar
