@@ -45,10 +45,34 @@ Make a new commit on that line. Add a new tag when the commit is a new checkpoin
 
 A launch file copied off a running box (`generated.env`, `overrides.env`, or a private env file) stays out of git. An overlay patch may edit the VSS profile template named `overrides.env`. That hunk must not contain a key or a hostname for one box.
 
+## Come back after a reboot
+
+Docker has to be enabled, and the containers have to already exist with a restart policy. The overlay sets Kafka to `unless-stopped`. The other running services already restart with Docker.
+
+The host units in `boot/` start the Pine file and attach it:
+
+```bash
+sudo boot/install.sh
+```
+
+That copies `media/pine-busy.mp4` to `/home/ubuntu/pine-busy.mp4` when it is missing, installs `pine-busy-loop.service` and `pine-busy-attach.service`, and enables them. On the next boot the loop publishes the file to `rtsp://127.0.0.1:8554/pine-busy`. The attach script waits for VIOS, restarts `vss-vios-sensor` if `pine-busy` is still offline, and keeps a single DeepStream source named `pine-busy`.
+
+MediaMTX itself is the container `pine-mediamtx` on the `vss` network, with `--restart unless-stopped`, publishing port 8554 and using `media/mediamtx.yml`. Create that container once. Docker brings it back on later boots.
+
+The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`. A container IP changes after a stop.
+
 ## Current tags
 
-- `v3.3.0-alerts` — alerts profile against NVIDIA VSS tag `v3.3.0` (commit `44c5574c6`). Patch: `overlays/v3.3.0-alerts.patch`.
-  - `media/pine-busy.mp4` — 180 seconds of 4th & Pine.
-  - `media/mediamtx.yml` — MediaMTX config used with that clip.
-  - `media/pine-box.jpg` — saved overlay frame.
-  - MediaMTX **v1.11.3** is not in git (the executable is about 30 MB). Official Linux amd64 archive: <https://github.com/bluenviron/mediamtx/releases/download/v1.11.3/mediamtx_v1.11.3_linux_amd64.tar.gz>
+- `v3.3.0-alerts` — 20 Nov 2026 checkpoint. Alerts profile against NVIDIA VSS tag `v3.3.0` (commit `44c5574c6`). Patch: `overlays/v3.3.0-alerts.patch`. Person count is 3. Zone and proximity incidents are not turned off in this patch.
+- `v3.3.0-alerts-20261201` — current checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261201.patch`.
+  - Person count is 4, for 2 seconds. The verifier asks whether four or more boxed people are visible.
+  - Restricted-area, confined-area, and proximity incidents are off.
+  - `LLM_NAME` and `VLM_NAME` in `overrides.env` are `google/gemini-3.8-flash`. `google/gemini-2.5-flash` is no longer on OpenRouter.
+  - Kafka restarts with Docker.
+  - `boot/` brings the file and the DeepStream source back after a reboot.
+- `media/pine-busy.mp4` — 180 seconds of 4th & Pine.
+- `media/mediamtx.yml` — MediaMTX config used with that clip.
+- `media/pine-box.jpg` — saved overlay frame.
+- MediaMTX **v1.11.3** is not in git (the executable is about 30 MB). Official Linux amd64 archive: <https://github.com/bluenviron/mediamtx/releases/download/v1.11.3/mediamtx_v1.11.3_linux_amd64.tar.gz>
+
+Apply `v3.3.0-alerts-20261201` for a new machine. The older tag stays as the November checkpoint. A launch that already has `generated.env` must set `VLM_NAME`, `LLM_NAME`, and `RTVI_VLM_API_KEY` in that file. The key is not in this repo.

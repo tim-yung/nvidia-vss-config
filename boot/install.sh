@@ -1,0 +1,14 @@
+#!/bin/bash
+# Install the host units that bring the Pine file back after a reboot.
+# Run once, as root, after Docker and the VSS containers exist.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+install -d /home/ubuntu
+if [ ! -f /home/ubuntu/pine-busy.mp4 ]; then
+  install -m 644 "$ROOT/media/pine-busy.mp4" /home/ubuntu/pine-busy.mp4
+fi
+install -m 755 "$ROOT/boot/pine-busy-attach.sh" /usr/local/bin/pine-busy-attach.sh
+install -m 644 "$ROOT/boot/pine-busy-loop.service" /etc/systemd/system/pine-busy-loop.service
+install -m 644 "$ROOT/boot/pine-busy-attach.service" /etc/systemd/system/pine-busy-attach.service
+systemctl daemon-reload
+systemctl enable docker pine-busy-loop.service pine-busy-attach.service

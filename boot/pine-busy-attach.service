@@ -1,0 +1,12 @@
+[Unit]
+Description=Attach pine-busy to DeepStream after the file is publishing
+After=docker.service pine-busy-loop.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pine-busy-attach.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
