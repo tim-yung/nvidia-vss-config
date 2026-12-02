@@ -81,12 +81,12 @@ index 6b21cd7..68d9184 100644
 -      "alert_type": "FOV Count Violation",
 -      "output_category": "Ladder PPE Violation",
 +      "alert_type": "fov count violation",
-+      "output_category": "Test Alerts (>=4 people visible)",
++      "output_category": "Test Alerts (>6 people visible)",
        "prompts": {
 -        "system": "You are a helpful assistant.",
 -        "user": "Is anyone on the ladder without a hardhat and safety vest? \nAnswer yes or no."
-+        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. A program reads your reply and accepts only the tags <think> and <answer>. Inside <answer> write exactly YES or exactly NO. YES means four or more boxed people are visible. NO means fewer than four boxed people are visible. Do not write any other text outside those two tags.",
-+        "user": "Are four or more people inside the bounding boxes visible in this video?\n\nYour entire reply must follow this template and contain nothing before <think> or after </answer>. Do not use markdown.\n\n<think>\nOne sentence about the people inside the boxes.\n</think>\n<answer>\nWORD\n</answer>\n\nReplace WORD with YES when four or more boxed people are visible, or NO when fewer than four boxed people are visible. The <answer> tag must contain only that one word, with no period and no extra sentence."
++        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. A program reads your reply and accepts only the tags <think> and <answer>. Inside <answer> write exactly YES or exactly NO. YES means more than six boxed people are visible. NO means six or fewer boxed people are visible. Do not write any other text outside those two tags.",
++        "user": "Are more than six people inside the bounding boxes visible in this video?\n\nYour entire reply must follow this template and contain nothing before <think> or after </answer>. Do not use markdown.\n\n<think>\nOne sentence about the people inside the boxes.\n</think>\n<answer>\nWORD\n</answer>\n\nReplace WORD with YES when more than six boxed people are visible, or NO when six or fewer boxed people are visible. The <answer> tag must contain only that one word, with no period and no extra sentence."
 +      }
 +    },
 +    {
@@ -354,7 +354,7 @@ index d718466..481076d 100644
 +    },
 +    {
 +      "name": "fovCountViolationIncidentObjectThreshold",
-+      "value": "4"
++      "value": "7"
 +    },
 +    {
 +      "name": "fovCountViolationIncidentThreshold",

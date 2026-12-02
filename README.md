@@ -65,7 +65,7 @@ The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`
 
 - `v3.3.0-alerts` — 20 Nov 2026 checkpoint. Alerts profile against NVIDIA VSS tag `v3.3.0` (commit `44c5574c6`). Patch: `overlays/v3.3.0-alerts.patch`. Person count is 3. Zone and proximity incidents are not turned off in this patch.
 - `v3.3.0-alerts-20261201` — current checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261201.patch`.
-  - Person count is 4, for 2 seconds. The verifier asks whether four or more boxed people are visible.
+  - Person count fires when 7 or more people are visible, which is more than 6, for 2 seconds. The comparison is `count >= threshold`. The verifier asks whether more than six boxed people are visible.
   - Restricted-area, confined-area, and proximity incidents are off.
   - `LLM_NAME` and `VLM_NAME` in `overrides.env` are `google/gemini-3.8-flash`. `google/gemini-2.5-flash` is no longer on OpenRouter.
   - Kafka restarts with Docker.
