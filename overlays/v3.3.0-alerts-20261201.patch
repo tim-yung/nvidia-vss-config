@@ -60,7 +60,7 @@ index e544d4b..566791d 100644
  # with the model id advertised by the RT-VLM /v1/models endpoint.
  # Select the RT-VLM advertised model id, THOR edge base model id, or remote /v1/models model id.
 -VLM_NAME=nim_nvidia_cosmos3-nano-reasoner_bf16-final
-+VLM_NAME=google/gemini-3.8-flash
++VLM_NAME=google/gemini-3.1-flash-lite
  # Enables the local VLM compose profile; keep none for alerts/LVS RT-VLM or remote VLM.
  VLM_NAME_SLUG=none
  # Extra env file for local VLM container settings.
