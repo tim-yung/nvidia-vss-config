@@ -3,7 +3,8 @@ index 9e64c02..01ab0ff 100644
 --- a/deploy/docker/developer-profiles/dev-profile-alerts/.env
 +++ b/deploy/docker/developer-profiles/dev-profile-alerts/.env
 @@ -66,7 +66,7 @@ STREAM_TYPE=kafka
- MODEL_NAME_2D="GDINO"
+-MODEL_NAME_2D="GDINO"
++MODEL_NAME_2D="RTDETR"
  
  # Number of sensors/streams to process
 -NUM_SENSORS=1
@@ -25,7 +26,7 @@ index 57b4dfa..f556af1 100644
     # labelfile_path: "../../triton_tao_model_repo/peoplenet_transformer/labels.txt"
      other {
 -      type_name: "person . ;0.5"
-+      type_name: "cone . ;0.5"
++      type_name: "traffic cone . ;0.40"
      }
    }
    extra {
@@ -290,7 +291,7 @@ index d718466..481076d 100644
 +  },
 +  "sensors": [
 +    {
-+      "id": "pine-busy",
++      "id": "qew-garden-city-skyway",
 +      "configs": [
 +        {
 +          "name": "proximityDetectionEnable",
@@ -366,7 +367,7 @@ index d718466..481076d 100644
 +    },
 +    {
 +      "name": "fovCountViolationIncidentObjectType",
-+      "value": "cone"
++      "value": "traffic_cone"
 +    },
 +    {
 +      "name": "restrictedAreaViolationIncidentEnable",
@@ -442,7 +443,7 @@ index 0000000..3e3ad1f
 +  "calibrationType": "image",
 +  "sensors": [
 +    {
-+      "id": "pine-busy",
++      "id": "qew-garden-city-skyway",
 +      "type": "camera",
 +      "imageCoordinates": [],
 +      "globalCoordinates": [],
@@ -576,3 +577,42 @@ index 0000000..3e3ad1f
 +    }
 +  ]
 +}
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544.txt b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544.txt
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544.txt
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544.txt
+@@ -17,14 +17,15 @@
+ gpu-id=0
+ offsets=0;0;0
+ net-scale-factor=0.00392156862745098
++model-color-format=0
+ labelfile-path=/opt/nvidia/deepstream/deepstream/sources/apps/sample_apps/metropolis_perception_app/configs/rtdetr-960x544-labels.txt
+ model-engine-file=/opt/storage/rtdetr-its/model_epoch_035.fp16.onnx_b30_gpu0_fp16.engine
+-onnx-file=/opt/storage/rtdetr-its/model_epoch_035.fp16.onnx
++onnx-file=/opt/storage/rtdetr-its/traffic_cone.onnx
+ batch-size=1
+ ## 0=FP32, 1=INT8, 2=FP16 mode
+-network-mode=2
++network-mode=0
+ network-type=0
+-num-detected-classes=5
++num-detected-classes=2
+ interval=0
+ gie-unique-id=1
+ output-blob-names=pred_boxes;pred_logits
+@@ -38,5 +39,5 @@
+ maintain-aspect-ratio=1
+ 
+ [class-attrs-all]
+-pre-cluster-threshold=0.5
++pre-cluster-threshold=0.30
+ topk=20
+diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544-labels.txt b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544-labels.txt
+--- a/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544-labels.txt
++++ b/deploy/docker/developer-profiles/dev-profile-alerts/deepstream/configs/rtdetr-960x544-labels.txt
+@@ -1,5 +1,2 @@
+ background
+-bicycle
+-car
+-person
+-road_sign
++traffic_cone

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Keep one DeepStream source, named pine-busy, pointed at the current VIOS live URL.
+# Keep one DeepStream source on the Queen Elizabeth Way camera.
+# The MediaMTX path stays pine-busy. The sensor name is the street.
 for _ in $(seq 1 60); do
   curl -sf -m 3 http://127.0.0.1:9010/api/v1/stream/get-stream-info >/dev/null \
     && curl -sf -m 3 http://127.0.0.1:30888/vst/api/v1/sensor/streams >/dev/null \
@@ -25,7 +26,7 @@ def sensor_state():
     except Exception:
         return "missing"
     for row in rows:
-        if row.get("name") == "pine-busy":
+        if row.get("name") == "qew-garden-city-skyway":
             return row.get("state") or "missing"
     return "missing"
 
@@ -56,7 +57,7 @@ for _ in range(12):
         time.sleep(5)
         continue
     for camera_id in current:
-        if camera_id and camera_id != "pine-busy":
+        if camera_id and camera_id != "qew-garden-city-skyway":
             print("remove", camera_id, post(
                 "http://127.0.0.1:9010/api/v1/stream/remove",
                 {"key": "sensor", "value": {"camera_id": camera_id, "change": "camera_remove"}, "headers": {"source": "vst"}},
@@ -67,17 +68,19 @@ for _ in range(12):
         except Exception as error:
             print("live url", error)
             url = ""
-        if url and "pine-busy" not in current:
+        if url and "qew-garden-city-skyway" not in current:
             print("add", post(
                 "http://127.0.0.1:9010/api/v1/stream/add",
                 {"key": "sensor", "value": {
-                    "camera_id": "pine-busy", "camera_name": "pine-busy", "camera_url": url,
+                    "camera_id": "qew-garden-city-skyway",
+                    "camera_name": "qew-garden-city-skyway",
+                    "camera_url": url,
                     "change": "camera_add", "metadata": {"codec": "h264", "framerate": 30},
                 }, "headers": {"source": "vst"}},
             ))
             added = True
-        elif "pine-busy" in current:
+        elif "qew-garden-city-skyway" in current:
             added = True
     time.sleep(5)
-print("pine-busy-present", added, "state", sensor_state())
+print("qew-garden-city-skyway-present", added, "state", sensor_state())
 PY

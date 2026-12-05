@@ -64,7 +64,11 @@ The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`
 ## Current tags
 
 - `v3.3.0-alerts` — 20 Nov 2026 checkpoint. Alerts profile against NVIDIA VSS tag `v3.3.0` (commit `44c5574c6`). Patch: `overlays/v3.3.0-alerts.patch`. Person count is 3. Zone and proximity incidents are not turned off in this patch.
-- `v3.3.0-alerts-20261201` — current checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261201.patch`.
+- `v3.3.0-alerts-uc2-cone` — Queen Elizabeth Way camera, same VSS tag. Patch: `overlays/v3.3.0-alerts-uc2-cone.patch`.
+  - `MODEL_NAME_2D` is `RTDETR`. The cone file is `models/rtdetr-its/traffic_cone.onnx`. Copy it to `data-dir/models/rtdetr-its/traffic_cone.onnx` before the perception container starts. The label file is `background` then `traffic_cone`. `num-detected-classes` is 2 and `network-mode` is 0. The behavior class is `traffic_cone`.
+  - The sensor id is `qew-garden-city-skyway`. The MediaMTX path stays `pine-busy`.
+  - The three clips are switched by `boot/uc2-source.sh`.
+- `v3.3.0-alerts-20261201` — previous checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261201.patch`.
   - Person count fires when 7 or more people are visible, which is more than 6, for 2 seconds. The comparison is `count >= threshold`. The verifier asks whether more than six boxed people are visible.
   - Restricted-area, confined-area, and proximity incidents are off.
   - `VLM_NAME` in `overrides.env` is `google/gemini-3.1-flash-lite`. `LLM_NAME` stays `google/gemini-3.8-flash`, because the report path uses tool calling. `google/gemini-2.5-flash` is no longer on OpenRouter.
@@ -75,4 +79,4 @@ The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`
 - `media/pine-box.jpg` — saved overlay frame.
 - MediaMTX **v1.11.3** is not in git (the executable is about 30 MB). Official Linux amd64 archive: <https://github.com/bluenviron/mediamtx/releases/download/v1.11.3/mediamtx_v1.11.3_linux_amd64.tar.gz>
 
-Apply `v3.3.0-alerts-20261201` for a new machine. The older tag stays as the November checkpoint. A launch that already has `generated.env` must set `VLM_NAME`, `LLM_NAME`, and `RTVI_VLM_API_KEY` in that file. The key is not in this repo.
+Apply `v3.3.0-alerts-uc2-cone` for the Queen Elizabeth Way camera. `v3.3.0-alerts-20261201` stays the person-count checkpoint, and `v3.3.0-alerts` stays the November checkpoint. A launch that already has `generated.env` must set `VLM_NAME`, `LLM_NAME`, and `RTVI_VLM_API_KEY` in that file. The key is not in this repo. Copy `models/rtdetr-its/traffic_cone.onnx` into the data directory before starting perception. Delete any engine already built from the previous ONNX, or nvinfer loads the old one.

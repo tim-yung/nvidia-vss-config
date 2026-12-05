@@ -1,6 +1,7 @@
 #!/bin/bash
 # Point current.mp4 at clear, blocked, or staging, then restart ffmpeg only.
-# The RTSP path and the sensor name stay pine-busy. Does not run dev-profile.sh up.
+# The RTSP path stays pine-busy. The sensor name is qew-garden-city-skyway.
+# Does not run dev-profile.sh up.
 set -euo pipefail
 
 dir="${UC2_DIR:-/home/ubuntu/uc2}"
