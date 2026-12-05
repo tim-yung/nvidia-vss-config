@@ -18,10 +18,19 @@ printf '%s\n' "$*" >> "${UC2_SYSTEMCTL_LOG:?}"
 EOF
 chmod +x "$tmp/bin/systemctl"
 
+cat > "$tmp/bin/reattach" << 'EOF'
+#!/bin/bash
+printf '%s\n' "$*" >> "${UC2_REATTACH_LOG:?}"
+EOF
+chmod +x "$tmp/bin/reattach"
+
 export UC2_DIR="$tmp/uc2"
 export UC2_SYSTEMCTL_LOG="$tmp/systemctl.log"
+export UC2_REATTACH_CMD="$tmp/bin/reattach"
+export UC2_REATTACH_LOG="$tmp/reattach.log"
 export PATH="$tmp/bin:${PATH}"
 : > "$UC2_SYSTEMCTL_LOG"
+: > "$UC2_REATTACH_LOG"
 
 fail() {
   echo "$1" >&2
@@ -40,6 +49,9 @@ if [ "$(readlink "$tmp/uc2/current.mp4")" != "clear.mp4" ]; then
 fi
 if [ -s "$UC2_SYSTEMCTL_LOG" ]; then
   fail "bad name restarted ffmpeg"
+fi
+if [ -s "$UC2_REATTACH_LOG" ]; then
+  fail "bad name reattached DeepStream"
 fi
 
 "$root/uc2-source.sh" blocked
@@ -63,6 +75,9 @@ fi
 restarts="$(grep -c . "$UC2_SYSTEMCTL_LOG")"
 if [ "$restarts" -ne 3 ]; then
   fail "expected 3 ffmpeg restarts, got $restarts"
+fi
+if [ "$(cat "$UC2_REATTACH_LOG")" != $'blocked\nclear\nstaging' ]; then
+  fail "reattach was not called once per clip"
 fi
 
 echo "ok"
