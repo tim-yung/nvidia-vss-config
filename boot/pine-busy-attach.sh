@@ -9,6 +9,25 @@ set -euo pipefail
 stream_id="${UC2_STREAM_ID:-a060e9c0-d8b1-4994-b70e-056a2a602033}"
 camera="${UC2_CAMERA:-qew-garden-city-skyway}"
 
+# The publisher is enabled, and one boot still left it stopped. Start it here.
+if ! systemctl is-active --quiet pine-busy-loop.service; then
+  systemctl start pine-busy-loop.service || sudo -n systemctl start pine-busy-loop.service
+fi
+ready=0
+for _ in $(seq 1 30); do
+  if timeout 4 ffprobe -v error -rtsp_transport tcp -select_streams v:0 \
+    -show_entries stream=codec_name -of csv=p=0 \
+    "rtsp://127.0.0.1:8554/pine-busy" >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" -ne 1 ]; then
+  echo "pine-busy is not publishing" >&2
+  exit 1
+fi
+
 for _ in $(seq 1 60); do
   curl -sf -m 3 http://127.0.0.1:9010/api/v1/stream/get-stream-info >/dev/null \
     && curl -sf -m 3 http://127.0.0.1:30888/vst/api/v1/sensor/list >/dev/null \
