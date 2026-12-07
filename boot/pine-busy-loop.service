@@ -4,6 +4,7 @@ After=docker.service
 Requires=docker.service
 
 [Service]
+ExecStartPre=/usr/bin/python3 /usr/local/bin/scene-control.py --ensure
 ExecStart=/bin/bash -c 'f=/home/ubuntu/uc2/publish.ffconcat; printf "ffconcat version 1.0\\n" > "$f"; i=0; while [ "$i" -lt 3600 ]; do printf "file /home/ubuntu/uc2/current.mp4\\n" >> "$f"; i=$((i+1)); done; exec /usr/bin/ffmpeg -hide_banner -loglevel warning -re -f concat -safe 0 -i "$f" -c copy -fflags +genpts -muxdelay 0 -muxpreload 0 -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/pine-busy'
 Restart=always
 RestartSec=3

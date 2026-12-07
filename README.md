@@ -49,13 +49,13 @@ A launch file copied off a running box (`generated.env`, `overrides.env`, or a p
 
 Docker has to be enabled, and the containers have to already exist with a restart policy. The overlay sets Kafka to `unless-stopped`. The other running services already restart with Docker.
 
-The host units in `boot/` start the Pine file and attach it:
+The host units in `boot/` start the Pine file, attach it, and serve the scene control:
 
 ```bash
 sudo boot/install.sh
 ```
 
-That copies `media/pine-busy.mp4` to `/home/ubuntu/pine-busy.mp4` when it is missing, installs `pine-busy-loop.service` and `pine-busy-attach.service`, and enables them. On the next boot the loop publishes the file to `rtsp://127.0.0.1:8554/pine-busy`. The attach script waits for VIOS, restarts `vss-vios-sensor` if `pine-busy` is still offline, and keeps a single DeepStream source named `pine-busy`.
+That copies `media/pine-busy.mp4` to `/home/ubuntu/pine-busy.mp4` when it is missing, installs `pine-busy-loop.service`, `pine-busy-attach.service`, and `scene-control.service`, and enables them. On the next boot the loop publishes `/home/ubuntu/uc2/current.mp4` to `rtsp://127.0.0.1:8554/pine-busy`. A scene change is `scene-control.service` on `0.0.0.0:8092`. It retargets `current.mp4` for the next segment and does not restart ffmpeg. `SCENE_CONTROL_TOKEN` is read from `/etc/scene-control.env`, which is not committed. The attach script still runs once at boot: it waits for VIOS, restarts `vss-vios-sensor` if `pine-busy` is still offline, and keeps a single DeepStream source named `pine-busy`.
 
 MediaMTX itself is the container `pine-mediamtx` on the `vss` network, with `--restart unless-stopped`, publishing port 8554 and using `media/mediamtx.yml`. Create that container once. Docker brings it back on later boots.
 
@@ -67,7 +67,7 @@ The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`
 - `v3.3.0-alerts-uc2-cone` — Queen Elizabeth Way camera, same VSS tag. Patch: `overlays/v3.3.0-alerts-uc2-cone.patch`.
   - `MODEL_NAME_2D` is `RTDETR`. The cone file is `models/rtdetr-its/traffic_cone.onnx`. Copy it to `data-dir/models/rtdetr-its/traffic_cone.onnx` before the perception container starts. The label file is `background` then `traffic_cone`. `num-detected-classes` is 2 and `network-mode` is 0. The behavior class is `traffic_cone`.
   - The sensor id is `qew-garden-city-skyway`. The MediaMTX path stays `pine-busy`.
-  - The three clips are switched by `boot/uc2-source.sh`.
+  - The three clips are selected by `boot/scene-control.py` on port 8092. A scene change does not restart ffmpeg.
 - `v3.3.0-alerts-20261201` — previous checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261201.patch`.
   - Person count fires when 7 or more people are visible, which is more than 6, for 2 seconds. The comparison is `count >= threshold`. The verifier asks whether more than six boxed people are visible.
   - Restricted-area, confined-area, and proximity incidents are off.
