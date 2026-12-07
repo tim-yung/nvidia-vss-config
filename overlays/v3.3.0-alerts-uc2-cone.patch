@@ -82,36 +82,36 @@ index 6b21cd7..68d9184 100644
 -      "alert_type": "FOV Count Violation",
 -      "output_category": "Ladder PPE Violation",
 +      "alert_type": "fov count violation",
-+      "output_category": "Cone or barrier visible",
++      "output_category": "Construction element visible",
        "prompts": {
 -        "system": "You are a helpful assistant.",
 -        "user": "Is anyone on the ladder without a hardhat and safety vest? \nAnswer yes or no."
-+        "system": "You verify one video clip. Only judge the objects that have a colored bounding box drawn on them. Ignore every object that has no box. A program reads your reply and accepts only the tags <think> and <answer>. Inside <answer> write exactly YES or exactly NO. YES means a boxed cone or barrier is visible. NO means no boxed cone or barrier is visible. Do not write any other text outside those two tags.",
-+        "user": "Is a boxed cone or barrier visible in this video?\n\nYour entire reply must follow this template and contain nothing before <think> or after </answer>. Do not use markdown.\n\n<think>\nOne sentence about the object inside the box.\n</think>\n<answer>\nWORD\n</answer>\n\nReplace WORD with YES when a boxed cone or barrier is visible, or NO when no boxed cone or barrier is visible. The <answer> tag must contain only that one word, with no period and no extra sentence."
++        "system": "You verify one video clip. Only judge the objects that have a colored bounding box drawn on them. Ignore every object that has no box. Reply with one JSON object and nothing else. The object has a prediction_answer of Yes or No. Yes means a boxed cone or barrier is visible. No means no boxed cone or barrier is visible.",
++        "user": "Is a boxed cone or barrier visible in this video?\n\nReply with one JSON object and nothing else. Use prediction_answer Yes when a boxed cone or barrier is visible, and No when no boxed cone or barrier is visible. A short reason, if you add one, goes in a reasoning field inside that object."
 +      }
 +    },
 +    {
 +      "alert_type": "Restricted Area Violation",
 +      "output_category": "Zebra Crossing",
 +      "prompts": {
-+        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. A program reads your reply and accepts only the tags <think> and <answer>. Inside <answer> write exactly YES or exactly NO. YES means a boxed person is standing on the zebra crossing. NO means no boxed person is standing on the zebra crossing. Do not write any other text outside those two tags.",
-+        "user": "Is a person inside a bounding box standing on the zebra crossing?\n\nYour entire reply must follow this template and contain nothing before <think> or after </answer>. Do not use markdown.\n\n<think>\nOne sentence about the people inside the boxes.\n</think>\n<answer>\nWORD\n</answer>\n\nReplace WORD with YES when a boxed person is standing on the zebra crossing, or NO when no boxed person is standing on the zebra crossing. The <answer> tag must contain only that one word, with no period and no extra sentence."
++        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. Reply with one JSON object and nothing else. The object has a prediction_answer of Yes or No. Yes means a boxed person is standing on the zebra crossing. No means no boxed person is standing on the zebra crossing.",
++        "user": "Is a person inside a bounding box standing on the zebra crossing?\n\nReply with one JSON object and nothing else. Use prediction_answer Yes when a boxed person is standing on the zebra crossing, and No when no boxed person is standing on the zebra crossing. A short reason, if you add one, goes in a reasoning field inside that object."
 +      }
 +    },
 +    {
 +      "alert_type": "Confined Area Violation",
 +      "output_category": "Left the walkway",
 +      "prompts": {
-+        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. A program reads your reply and accepts only the tags <think> and <answer>. Inside <answer> write exactly YES or exactly NO. YES means a boxed person is in the vehicle lanes or on the right-hand sidewalk. NO means every boxed person is on the left sidewalk. Do not write any other text outside those two tags.",
-+        "user": "Is a person inside a bounding box in the vehicle lanes or on the right-hand sidewalk?\n\nYour entire reply must follow this template and contain nothing before <think> or after </answer>. Do not use markdown.\n\n<think>\nOne sentence about the people inside the boxes.\n</think>\n<answer>\nWORD\n</answer>\n\nReplace WORD with YES when a boxed person is in the vehicle lanes or on the right-hand sidewalk, or NO when every boxed person is on the left sidewalk. The <answer> tag must contain only that one word, with no period and no extra sentence."
++        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. Reply with one JSON object and nothing else. The object has a prediction_answer of Yes or No. Yes means a boxed person is in the vehicle lanes or on the right-hand sidewalk. No means every boxed person is on the left sidewalk.",
++        "user": "Is a person inside a bounding box in the vehicle lanes or on the right-hand sidewalk?\n\nReply with one JSON object and nothing else. Use prediction_answer Yes when a boxed person is in the vehicle lanes or on the right-hand sidewalk, and No when every boxed person is on the left sidewalk. A short reason, if you add one, goes in a reasoning field inside that object."
 +      }
 +    },
 +    {
 +      "alert_type": "Proximity Violation",
 +      "output_category": "People close together",
 +      "prompts": {
-+        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. A program reads your reply and accepts only the tags <think> and <answer>. Inside <answer> write exactly YES or exactly NO. YES means two boxed people are alongside each other, about one body-width apart or closer. NO means the boxed people are farther apart than about one body width, or fewer than two people have boxes. Do not write any other text outside those two tags.",
-+        "user": "Are two people inside the bounding boxes alongside each other, about one body-width apart or closer?\n\nYour entire reply must follow this template and contain nothing before <think> or after </answer>. Do not use markdown.\n\n<think>\nOne sentence about the people inside the boxes.\n</think>\n<answer>\nWORD\n</answer>\n\nReplace WORD with YES when two boxed people are alongside each other, about one body-width apart or closer, or NO when the boxed people are farther apart than about one body width, or fewer than two people have boxes. The <answer> tag must contain only that one word, with no period and no extra sentence."
++        "system": "You verify one video clip. Only judge the people who have a colored bounding box drawn on them. Ignore every person who has no box. Reply with one JSON object and nothing else. The object has a prediction_answer of Yes or No. Yes means two boxed people are alongside each other, about one body-width apart or closer. No means the boxed people are farther apart than about one body width, or fewer than two people have boxes.",
++        "user": "Are two people inside the bounding boxes alongside each other, about one body-width apart or closer?\n\nReply with one JSON object and nothing else. Use prediction_answer Yes when two boxed people are alongside each other, about one body-width apart or closer, and No when the boxed people are farther apart than about one body width, or fewer than two people have boxes. A short reason, if you add one, goes in a reasoning field inside that object."
        }
      }
    ]
@@ -128,7 +128,7 @@ index 48ad606..7396081 100644
    segment_anchor: "end"          # enable end-anchored window
    segment_duration_seconds: 10   # M (already used today)
    timeout: 60                    # timeout in seconds to get the video url from vst
-@@ -63,12 +63,12 @@ vlm:
+@@ -63,38 +63,38 @@ vlm:
    base_url: ${VLM_BASE_URL}/v1
    model: "${VLM_NAME}"
    max_tokens: 4096
@@ -143,6 +143,33 @@ index 48ad606..7396081 100644
  
    # Response format: auto | cosmos-reason | json | other | <custom>  (default: auto)
    #
+   # Case 1 — Auto-detect (default, no change needed):
+   #   "auto" detects from model name: cosmos-reason1/2 → cosmos-reason, else → other.
+   #
+   # Case 2 — Cosmos Reason (explicit):
+   #   "cosmos-reason" handles both <answer>-tagged and bare verdict formats from any
+   #   Cosmos Reason model (CR1 or CR2). Use when model name doesn't match auto-detect.
+   #   "cr1" and "cr2" are accepted as aliases for backward compatibility.
+   #
+   # Case 3 — JSON output (field names configurable via json_parser):
+   #   Set response_format: "json". Prompt must ask VLM to return JSON.
+   #   All json_parser fields are optional; defaults shown below.
+   #   For nested fields use dot-notation (e.g. "hazard_detection.is_hazardous").
+   #   For non-string verdicts (boolean/integer) add verdict_mapping.
+   #
+   # Case 4 — Custom parser:
+   #   1. Create a Python module that calls register_parser("name", fn)
+   #   2. Set custom_parser_module to its dotted import path
+   #   3. Set response_format to the registered name
+   #   Example:
+   #     response_format: "xml-verdict"
+   #     custom_parser_module: "custom_parsers.xml_verdict_parser"
+   #   The module is auto-imported at startup. The parser function must accept
+   #   (text: str, json_config: Optional[Dict]) and return a VLMResponse.
+   #
+-  response_format: "cosmos-reason"
++  response_format: "json"
+   # custom_parser_module: "custom_parsers.my_parser"  # dotted Python module path
 diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/vss-agent/configs/config.yml b/deploy/docker/developer-profiles/dev-profile-alerts/vss-agent/configs/config.yml
 index b02740b..a08782b 100644
 --- a/deploy/docker/developer-profiles/dev-profile-alerts/vss-agent/configs/config.yml
