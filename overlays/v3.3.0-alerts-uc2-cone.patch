@@ -458,6 +458,18 @@ index 3cbccb0..93b94b0 100644
      entrypoint: ["/bin/sh","/usr/local/bin/kafka-entrypoint.sh"]
      ports:
        - ${KAFKA_HOST_PORT:-9092}:9092
+@@ -307,6 +308,11 @@
+       RUBYLIB: "/opt/logstash-data-libs/logstash/pb_definitions/"
+     container_name: logstash
+     restart: always
++    logging:
++      driver: json-file
++      options:
++        max-size: "100m"
++        max-file: "3"
+     depends_on:
+       broker-health-check:
+         condition: service_completed_successfully
 diff --git a/deploy/docker/developer-profiles/dev-profile-alerts/vss-behavior-analytics/configs/calibration.json b/deploy/docker/developer-profiles/dev-profile-alerts/vss-behavior-analytics/configs/calibration.json
 new file mode 100644
 index 0000000..3e3ad1f
