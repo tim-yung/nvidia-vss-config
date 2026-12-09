@@ -127,6 +127,19 @@ def rewrite_urls():
         ["docker", "exec", "-i", "vss-vios-postgres", "psql", "-U", "vst", "-d", "nvcentralizedb", "-c", sql],
         check=False,
     )
+    # A stop-start gives MediaMTX a new address. VIOS stores that address, so
+    # every other sensor keeps pointing at the previous boot. Keep the path
+    # and replace the host with the container name.
+    sql_hosts = (
+        "UPDATE sensor_streams SET stream_live_url = "
+        "regexp_replace(stream_live_url, '^rtsp://[^/]+', 'rtsp://pine-mediamtx:8554') "
+        "WHERE stream_live_url LIKE 'rtsp://%' "
+        "AND stream_live_url NOT LIKE 'rtsp://pine-mediamtx:%';"
+    )
+    subprocess.run(
+        ["docker", "exec", "-i", "vss-vios-postgres", "psql", "-U", "vst", "-d", "nvcentralizedb", "-c", sql_hosts],
+        check=False,
+    )
     subprocess.run(["docker", "restart", "vss-vios-sensor"], check=False)
 
 rewrite_urls()
