@@ -34,7 +34,7 @@ fail() {
   exit 1
 }
 
-if grep -E -q 'systemctl|ffprobe|dev-profile|pine-busy-attach' "$root/scene-control.sh"; then
+if grep -E -q 'systemctl|ffprobe|dev-profile|sensor-attach' "$root/scene-control.sh"; then
   fail "scene-control.sh restarts ffmpeg, waits on VIOS, or reattaches"
 fi
 

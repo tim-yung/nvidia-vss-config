@@ -1,0 +1,12 @@
+[Unit]
+Description=Attach online sensors to DeepStream after the Queen Elizabeth Way file is publishing
+After=docker.service qew-garden-city-loop.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sensor-attach.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

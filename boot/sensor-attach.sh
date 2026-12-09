@@ -1,6 +1,6 @@
 #!/bin/bash
 # Reattach the Queen Elizabeth Way camera, and keep every other online
-# VIOS sensor on the detector. The MediaMTX path stays pine-busy.
+# VIOS sensor on the detector. The MediaMTX path is qew-garden-city-skyway.
 # A reboot gives containers new addresses. The stored RTSP URLs still name
 # the previous boot, so rewrite them to container names and let the sensor
 # store the current addresses before the camera is added back.
@@ -10,28 +10,28 @@ stream_id="${UC2_STREAM_ID:-a060e9c0-d8b1-4994-b70e-056a2a602033}"
 camera="${UC2_CAMERA:-qew-garden-city-skyway}"
 
 # The publisher is enabled, and one boot still left it stopped. Start it here.
-if ! systemctl is-active --quiet pine-busy-loop.service; then
-  systemctl start pine-busy-loop.service || sudo -n systemctl start pine-busy-loop.service
+if ! systemctl is-active --quiet qew-garden-city-loop.service; then
+  systemctl start qew-garden-city-loop.service || sudo -n systemctl start qew-garden-city-loop.service
 fi
 ready=0
 for _ in $(seq 1 30); do
   if timeout 4 ffprobe -v error -rtsp_transport tcp -select_streams v:0 \
     -show_entries stream=codec_name -of csv=p=0 \
-    "rtsp://127.0.0.1:8554/pine-busy" >/dev/null 2>&1; then
+    "rtsp://127.0.0.1:8554/qew-garden-city-skyway" >/dev/null 2>&1; then
     ready=1
     break
   fi
   sleep 1
 done
 if [ "$ready" -ne 1 ]; then
-  echo "pine-busy is not publishing" >&2
+  echo "qew-garden-city-skyway is not publishing" >&2
   exit 1
 fi
 
 for _ in $(seq 1 60); do
   curl -sf -m 3 http://127.0.0.1:9010/api/v1/stream/get-stream-info >/dev/null \
     && curl -sf -m 3 http://127.0.0.1:30888/vst/api/v1/sensor/list >/dev/null \
-    && docker inspect pine-mediamtx >/dev/null 2>&1 \
+    && docker inspect mediamtx >/dev/null 2>&1 \
     && docker inspect vss-vios-streamprocessing >/dev/null 2>&1 \
     && docker inspect vss-vios-postgres >/dev/null 2>&1 \
     && break
@@ -116,9 +116,12 @@ def container_ip(name):
     ).strip()
 
 def rewrite_urls():
+    # Stop first. A running sensor writes its in-memory URLs back on restart
+    # and would erase the rows written below.
+    subprocess.run(["docker", "stop", "vss-vios-sensor"], check=False)
     sql = (
         "UPDATE sensor_streams SET "
-        "stream_live_url = 'rtsp://pine-mediamtx:8554/pine-busy', "
+        "stream_live_url = 'rtsp://mediamtx:8554/qew-garden-city-skyway', "
         f"stream_proxy_url = 'rtsp://vss-vios-streamprocessing:30554/live/{stream_id}', "
         f"stream_replay_url = 'rtsp://vss-vios-streamprocessing:30564/vod/{stream_id}' "
         f"WHERE stream_id = '{stream_id}';"
@@ -132,15 +135,15 @@ def rewrite_urls():
     # and replace the host with the container name.
     sql_hosts = (
         "UPDATE sensor_streams SET stream_live_url = "
-        "regexp_replace(stream_live_url, '^rtsp://[^/]+', 'rtsp://pine-mediamtx:8554') "
+        "regexp_replace(stream_live_url, '^rtsp://[^/]+', 'rtsp://mediamtx:8554') "
         "WHERE stream_live_url LIKE 'rtsp://%' "
-        "AND stream_live_url NOT LIKE 'rtsp://pine-mediamtx:%';"
+        "AND stream_live_url NOT LIKE 'rtsp://mediamtx:%';"
     )
     subprocess.run(
         ["docker", "exec", "-i", "vss-vios-postgres", "psql", "-U", "vst", "-d", "nvcentralizedb", "-c", sql_hosts],
         check=False,
     )
-    subprocess.run(["docker", "restart", "vss-vios-sensor"], check=False)
+    subprocess.run(["docker", "start", "vss-vios-sensor"], check=False)
 
 rewrite_urls()
 wanted_ip = container_ip("vss-vios-streamprocessing")

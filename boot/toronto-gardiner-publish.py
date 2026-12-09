@@ -184,7 +184,7 @@ def register_if_missing(still):
         if row.get("name") == camera["name"]:
             print(f"sensor exists name={camera['name']}", flush=True)
             return
-    sensor_url = f"rtsp://pine-mediamtx:8554/{camera['name']}"
+    sensor_url = f"rtsp://mediamtx:8554/{camera['name']}"
     bodies = [
         {"sensorUrl": sensor_url, "name": camera["name"], "hardwareId": camera["city_id"],
          "location": camera["location"], "manufacturer": "City of Toronto",

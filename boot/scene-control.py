@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Choose the next segment of the already-running pine-busy publish.
+"""Choose the next segment of the already-running Queen Elizabeth Way publish.
 
 The writer retargets /home/ubuntu/uc2/current.mp4 with a symlink. It does not
 copy the mp4, restart ffmpeg, or talk to DeepStream.
@@ -129,13 +129,13 @@ DEFAULT_PORT = 8092
 
 
 def loop_seconds() -> float:
-    """Seconds since pine-busy-loop became active."""
+    """Seconds since qew-garden-city-loop became active."""
     try:
         completed = subprocess.run(
             [
                 "systemctl",
                 "show",
-                "pine-busy-loop.service",
+                "qew-garden-city-loop.service",
                 "-p",
                 "ActiveEnterTimestampMonotonic",
                 "--value",
@@ -233,7 +233,7 @@ def ensure_current(directory: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Scene control for the pine-busy publish")
+    parser = argparse.ArgumentParser(description="Scene control for the Queen Elizabeth Way publish")
     parser.add_argument("--ensure", action="store_true")
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)

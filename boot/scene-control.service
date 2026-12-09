@@ -1,5 +1,5 @@
 [Unit]
-Description=Choose the next pine-busy scene without restarting ffmpeg
+Description=Choose the next Queen Elizabeth Way scene without restarting ffmpeg
 After=network.target
 
 [Service]
