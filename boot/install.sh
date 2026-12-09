@@ -10,9 +10,11 @@ fi
 install -m 755 "$ROOT/boot/pine-busy-attach.sh" /usr/local/bin/pine-busy-attach.sh
 install -m 755 "$ROOT/boot/scene-control.py" /usr/local/bin/scene-control.py
 install -m 755 "$ROOT/boot/adelaide-church-publish.py" /usr/local/bin/adelaide-church-publish.py
+install -m 755 "$ROOT/boot/toronto-gardiner-publish.py" /usr/local/bin/toronto-gardiner-publish.py
 install -m 644 "$ROOT/boot/pine-busy-loop.service" /etc/systemd/system/pine-busy-loop.service
 install -m 644 "$ROOT/boot/pine-busy-attach.service" /etc/systemd/system/pine-busy-attach.service
 install -m 644 "$ROOT/boot/scene-control.service" /etc/systemd/system/scene-control.service
 install -m 644 "$ROOT/boot/adelaide-church-loop.service" /etc/systemd/system/adelaide-church-loop.service
+install -m 644 "$ROOT/boot/toronto-gardiner-loop.service" /etc/systemd/system/toronto-gardiner-loop.service
 systemctl daemon-reload
-systemctl enable docker pine-busy-loop.service pine-busy-attach.service scene-control.service adelaide-church-loop.service
+systemctl enable docker pine-busy-loop.service pine-busy-attach.service scene-control.service adelaide-church-loop.service toronto-gardiner-loop.service

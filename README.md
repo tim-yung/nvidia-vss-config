@@ -65,7 +65,7 @@ The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`
 
 - `v3.3.0-alerts` — 20 Nov 2026 checkpoint. Alerts profile against NVIDIA VSS tag `v3.3.0` (commit `44c5574c6`). Patch: `overlays/v3.3.0-alerts.patch`. Person count is 3. Zone and proximity incidents are not turned off in this patch.
 - `v3.3.0-alerts-uc2-cone` — Queen Elizabeth Way camera, same VSS tag. Patch: `overlays/v3.3.0-alerts-uc2-cone.patch`.
-  - `MODEL_NAME_2D` is `RTDETR`. The cone file is `models/rtdetr-its/traffic_cone.onnx`. Copy it to `data-dir/models/rtdetr-its/traffic_cone.onnx` before the perception container starts. The label file is `background` then `traffic_cone`. `num-detected-classes` is 2 and `network-mode` is 0. The behavior class is `traffic_cone`.
+  - `MODEL_NAME_2D` is `RTDETR`. The cone file is `models/rtdetr-its/traffic_cone.onnx`, input batch 10, and the matching checkpoint is `models/rtdetr-its/rtdetr_cone.pt`. The patch sets `NUM_SENSORS=10`. Copy the ONNX to `data-dir/models/rtdetr-its/traffic_cone.onnx` before the perception container starts. The label file is `background` then `traffic_cone`. `num-detected-classes` is 2 and `network-mode` is 0. The behavior class is `traffic_cone`.
   - The sensor id is `qew-garden-city-skyway`. The MediaMTX path stays `pine-busy`.
   - The three clips are selected by `boot/scene-control.py` on port 8092. A scene change does not restart ffmpeg.
 - `v3.3.0-alerts-20261201` — previous checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261201.patch`.
