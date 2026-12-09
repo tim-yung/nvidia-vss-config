@@ -55,7 +55,7 @@ The host units in `boot/` start the Pine file, attach it, and serve the scene co
 sudo boot/install.sh
 ```
 
-That copies `media/pine-busy.mp4` to `/home/ubuntu/pine-busy.mp4` when it is missing, installs `pine-busy-loop.service`, `pine-busy-attach.service`, and `scene-control.service`, and enables them. On the next boot the loop publishes `/home/ubuntu/uc2/current.mp4` to `rtsp://127.0.0.1:8554/pine-busy`. A scene change is `scene-control.service` on `0.0.0.0:8092`. It retargets `current.mp4` for the next segment and does not restart ffmpeg. `SCENE_CONTROL_TOKEN` is read from `/etc/scene-control.env`, which is not committed. The attach script still runs once at boot: it waits for VIOS, restarts `vss-vios-sensor` if `pine-busy` is still offline, and keeps a single DeepStream source named `pine-busy`.
+That copies `media/pine-busy.mp4` to `/home/ubuntu/pine-busy.mp4` when it is missing, installs the Pine, Adelaide, and Gardiner publisher units plus `pine-busy-attach.service` and `scene-control.service`, and enables them. On the next boot the Pine loop publishes `/home/ubuntu/uc2/current.mp4` to `rtsp://127.0.0.1:8554/pine-busy`. The Adelaide and Gardiner units republish the City of Toronto stills. A scene change is `scene-control.service` on `0.0.0.0:8092`. It retargets `current.mp4` for the next segment and does not restart ffmpeg. `SCENE_CONTROL_TOKEN` is read from `/etc/scene-control.env`, which is not committed. The attach script still runs once at boot: it waits for VIOS, restarts `vss-vios-sensor` if the Queen Elizabeth Way camera is still offline, reattaches that camera, and keeps every other online VIOS sensor on the detector.
 
 MediaMTX itself is the container `pine-mediamtx` on the `vss` network, with `--restart unless-stopped`, publishing port 8554 and using `media/mediamtx.yml`. Create that container once. Docker brings it back on later boots.
 
@@ -64,10 +64,11 @@ The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`
 ## Current tags
 
 - `v3.3.0-alerts` — 20 Nov 2026 checkpoint. Alerts profile against NVIDIA VSS tag `v3.3.0` (commit `44c5574c6`). Patch: `overlays/v3.3.0-alerts.patch`. Person count is 3. Zone and proximity incidents are not turned off in this patch.
-- `v3.3.0-alerts-uc2-cone` — Queen Elizabeth Way camera, same VSS tag. Patch: `overlays/v3.3.0-alerts-uc2-cone.patch`.
-  - `MODEL_NAME_2D` is `RTDETR`. The cone file is `models/rtdetr-its/traffic_cone.onnx`, input batch 10, and the matching checkpoint is `models/rtdetr-its/rtdetr_cone.pt`. The patch sets `NUM_SENSORS=10`. Copy the ONNX to `data-dir/models/rtdetr-its/traffic_cone.onnx` before the perception container starts. The label file is `background` then `traffic_cone`. `num-detected-classes` is 2 and `network-mode` is 0. The behavior class is `traffic_cone`.
-  - The sensor id is `qew-garden-city-skyway`. The MediaMTX path stays `pine-busy`.
-  - The three clips are selected by `boot/scene-control.py` on port 8092. A scene change does not restart ffmpeg.
+- `v3.3.0-alerts-20261209` — 9 Dec 2026 checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261209.patch`.
+  - `MODEL_NAME_2D` is `RTDETR`. The cone file is `models/rtdetr-its/traffic_cone.onnx`, input batch 10, and the matching checkpoint is `models/rtdetr-its/rtdetr_cone.pt`. The patch sets `NUM_SENSORS=10`. Copy the ONNX to `data-dir/models/rtdetr-its/traffic_cone.onnx` before the perception container starts, and delete any engine built from an older ONNX. The label file is `background` then `traffic_cone`. `num-detected-classes` is 2 and `network-mode` is 0. The behavior class is `traffic_cone`.
+  - The Queen Elizabeth Way sensor is `qew-garden-city-skyway`. The MediaMTX path stays `pine-busy`. Adelaide St E & Church St and eight Gardiner-corridor stills are extra sensors, republished at 2 fps and kept on the detector.
+  - The three Queen Elizabeth Way clips are selected by `boot/scene-control.py` on port 8092. A scene change does not restart ffmpeg.
+- `v3.3.0-alerts-uc2-cone` — earlier Queen Elizabeth Way checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-uc2-cone.patch`. The cone ONNX on that tag is input batch 2 and the patch sets `NUM_SENSORS=2`. One detector source, `qew-garden-city-skyway`.
 - `v3.3.0-alerts-20261201` — previous checkpoint, same VSS tag. Patch: `overlays/v3.3.0-alerts-20261201.patch`.
   - Person count fires when 7 or more people are visible, which is more than 6, for 2 seconds. The comparison is `count >= threshold`. The verifier asks whether more than six boxed people are visible.
   - Restricted-area, confined-area, and proximity incidents are off.
@@ -79,4 +80,4 @@ The sensor source stored in VIOS has to be `rtsp://pine-mediamtx:8554/pine-busy`
 - `media/pine-box.jpg` — saved overlay frame.
 - MediaMTX **v1.11.3** is not in git (the executable is about 30 MB). Official Linux amd64 archive: <https://github.com/bluenviron/mediamtx/releases/download/v1.11.3/mediamtx_v1.11.3_linux_amd64.tar.gz>
 
-Apply `v3.3.0-alerts-uc2-cone` for the Queen Elizabeth Way camera. `v3.3.0-alerts-20261201` stays the person-count checkpoint, and `v3.3.0-alerts` stays the November checkpoint. A launch that already has `generated.env` must set `VLM_NAME`, `LLM_NAME`, and `RTVI_VLM_API_KEY` in that file. The key is not in this repo. Copy `models/rtdetr-its/traffic_cone.onnx` into the data directory before starting perception. Delete any engine already built from the previous ONNX, or nvinfer loads the old one.
+Apply `v3.3.0-alerts-20261209` for the batch-10 cone detector and the Toronto stills. `v3.3.0-alerts-uc2-cone` stays the batch-2 Queen Elizabeth Way checkpoint. `v3.3.0-alerts-20261201` stays the person-count checkpoint, and `v3.3.0-alerts` stays the November checkpoint. A launch that already has `generated.env` must set `VLM_NAME`, `LLM_NAME`, and `RTVI_VLM_API_KEY` in that file. The key is not in this repo. Copy `models/rtdetr-its/traffic_cone.onnx` from the checked-out tag into the data directory before starting perception. Delete any engine already built from a different batch, or nvinfer loads the old one.

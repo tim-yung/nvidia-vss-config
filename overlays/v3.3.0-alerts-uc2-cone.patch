@@ -8,7 +8,7 @@ index 9e64c02..01ab0ff 100644
  
  # Number of sensors/streams to process
 -NUM_SENSORS=1
-+NUM_SENSORS=10
++NUM_SENSORS=2
  
  # =============================================================================
  # VSS AGENT CONFIGURATION
