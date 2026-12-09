@@ -1,6 +1,6 @@
 #!/bin/bash
-# Keep one DeepStream source on the Queen Elizabeth Way camera.
-# The MediaMTX path stays pine-busy. The sensor name is the street.
+# Reattach the Queen Elizabeth Way camera, and keep every other online
+# VIOS sensor on the detector. The MediaMTX path stays pine-busy.
 # A reboot gives containers new addresses. The stored RTSP URLs still name
 # the previous boot, so rewrite them to container names and let the sensor
 # store the current addresses before the camera is added back.
@@ -67,9 +67,47 @@ def sensor_state():
             return row.get("state") or "missing"
     return "missing"
 
+def sensor_catalog():
+    rows = get("http://127.0.0.1:30888/vst/api/v1/sensor/list")
+    by_id = {row.get("sensorId"): row for row in rows}
+    catalog = []
+    for entry in get("http://127.0.0.1:30888/vst/api/v1/sensor/streams"):
+        if not isinstance(entry, dict):
+            continue
+        for sensor_id, items in entry.items():
+            if not items:
+                continue
+            item = items[0]
+            row = by_id.get(sensor_id, {})
+            catalog.append({
+                "name": item.get("name") or row.get("name"),
+                "url": item.get("url"),
+                "fps": (item.get("metadata") or {}).get("framerate"),
+                "state": row.get("state"),
+            })
+    return catalog
+
 def live_url():
-    streams = get("http://127.0.0.1:30888/vst/api/v1/sensor/streams")
-    return streams[0][list(streams[0])[0]][0]["url"]
+    for sensor in sensor_catalog():
+        if sensor.get("name") == camera and sensor.get("url"):
+            return sensor["url"]
+    raise RuntimeError("no live url for " + camera)
+
+def add_named(name, url, fps):
+    try:
+        rate = int(float(fps))
+    except (TypeError, ValueError):
+        rate = 30
+    print("add", name, post(
+        "http://127.0.0.1:9010/api/v1/stream/add",
+        {"key": "sensor", "value": {
+            "camera_id": name,
+            "camera_name": name,
+            "camera_url": url,
+            "change": "camera_add",
+            "metadata": {"codec": "h264", "framerate": rate},
+        }, "headers": {"source": "vst"}},
+    ))
 
 def container_ip(name):
     return subprocess.check_output(
@@ -126,23 +164,29 @@ for _ in range(12):
         print("stream info", error)
         time.sleep(5)
         continue
+    kept = {sensor.get("name") for sensor in sensor_catalog() if sensor.get("name")}
+    kept.add(camera)
     for camera_id in current:
-        if camera_id != camera:
+        if camera_id not in kept:
             remove(camera_id)
     if not added and fresh:
         if camera in current:
             remove(camera)
-        print("add", post(
-            "http://127.0.0.1:9010/api/v1/stream/add",
-            {"key": "sensor", "value": {
-                "camera_id": camera,
-                "camera_name": camera,
-                "camera_url": fresh,
-                "change": "camera_add",
-                "metadata": {"codec": "h264", "framerate": 30},
-            }, "headers": {"source": "vst"}},
-        ))
+        add_named(camera, fresh, 30)
         added = True
+    if added:
+        try:
+            present = set(camera_ids())
+            for sensor in sensor_catalog():
+                name = sensor.get("name")
+                url = sensor.get("url")
+                if sensor.get("state") != "online" or not name or not url or name in present:
+                    continue
+                if urlsplit(url).hostname != wanted_ip:
+                    continue
+                add_named(name, url, sensor.get("fps"))
+        except Exception as error:
+            print("other sensors", error)
     time.sleep(5)
 print("qew-garden-city-skyway-present", added, "state", sensor_state())
 PY
